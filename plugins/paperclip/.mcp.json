@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "paperclip": {
+      "command": "${PLUGIN_ROOT}/bin/paperclip",
+      "args": ["mcp"]
+    }
+  }
+}

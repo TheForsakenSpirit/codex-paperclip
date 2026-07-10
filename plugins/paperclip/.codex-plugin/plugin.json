@@ -1,0 +1,27 @@
+{
+  "name": "paperclip",
+  "version": "0.1.0",
+  "description": "Capture, deduplicate, review, and resolve recurring Codex development friction.",
+  "author": {
+    "name": "Roman Kokhan",
+    "url": "https://github.com/rkokhan"
+  },
+  "homepage": "https://github.com/rkokhan/codex-paperclip",
+  "repository": "https://github.com/rkokhan/codex-paperclip",
+  "license": "MIT",
+  "keywords": ["codex", "incident", "developer-tools", "mcp"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Paperclip",
+    "shortDescription": "Capture recurring development friction.",
+    "longDescription": "Paperclip records sanitized tooling, configuration, permission, and behavior incidents; deduplicates recurrences; and keeps unresolved and daily views available through Codex.",
+    "developerName": "Roman Kokhan",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "Show unresolved Paperclip incidents for this workspace.",
+      "Summarize today's Paperclip incidents and signals."
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}

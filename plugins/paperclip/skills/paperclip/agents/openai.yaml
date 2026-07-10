@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paperclip"
+  short_description: "Capture recurring development friction"
+  default_prompt: "Use $paperclip to record this recurring development incident."

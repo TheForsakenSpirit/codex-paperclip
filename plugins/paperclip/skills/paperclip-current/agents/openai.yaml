@@ -1,0 +1,6 @@
+interface:
+  display_name: "Paperclip Current"
+  short_description: "Show unresolved Paperclip incidents"
+  default_prompt: "Use $paperclip-current to show unresolved incidents for this workspace."
+policy:
+  allow_implicit_invocation: false

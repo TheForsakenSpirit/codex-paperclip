@@ -1,0 +1,6 @@
+interface:
+  display_name: "Paperclip Today"
+  short_description: "Summarize today’s Paperclip signals"
+  default_prompt: "Use $paperclip-today to summarize today’s incidents and signals."
+policy:
+  allow_implicit_invocation: false
