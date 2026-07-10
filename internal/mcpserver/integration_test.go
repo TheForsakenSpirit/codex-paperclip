@@ -80,4 +80,39 @@ func TestBuiltExecutableOverStdio(t *testing.T) {
 	}
 }
 
+func TestPluginCacheShellCommandOverStdio(t *testing.T) {
+	if testing.Short() {
+		t.Skip("build integration test")
+	}
+	root := filepath.Clean(filepath.Join("..", ".."))
+	codexHome := t.TempDir()
+	binDir := filepath.Join(codexHome, "plugins", "cache", "codex-paperclip", "paperclip", "test-version", "bin")
+	if err := os.MkdirAll(binDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	binary := filepath.Join(binDir, "paperclip")
+	build := exec.Command("go", "build", "-o", binary, "./cmd/paperclip")
+	build.Dir = root
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build: %v\n%s", err, output)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	command := exec.Command("/bin/sh", "-c", `exec "${CODEX_HOME:-$HOME/.codex}/plugins/cache/codex-paperclip/paperclip/test-version/bin/paperclip" mcp`)
+	command.Env = append(os.Environ(), "CODEX_HOME="+codexHome, "PAPERCLIP_DATA_DIR="+t.TempDir())
+	client := mcp.NewClient(&mcp.Implementation{Name: "paperclip-plugin-command-test", Version: "1.0.0"}, nil)
+	session, err := client.Connect(ctx, &mcp.CommandTransport{Command: command}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	listed, err := session.ListTools(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(listed.Tools) != 4 {
+		t.Fatalf("got %d tools, want 4", len(listed.Tools))
+	}
+}
+
 func stringJSON(value any) string { data, _ := json.Marshal(value); return string(data) }

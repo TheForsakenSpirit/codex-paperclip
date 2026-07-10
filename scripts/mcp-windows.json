@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "paperclip": {
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-NonInteractive", "-Command", "$root = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }; & (Join-Path $root 'plugins\\cache\\codex-paperclip\\paperclip\\@VERSION@\\bin\\paperclip.exe') mcp"]
+    }
+  }
+}

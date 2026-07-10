@@ -22,13 +22,17 @@ cp "$ROOT/.agents/plugins/marketplace.json" "$STAGE/.agents/plugins/marketplace.
 cp -R "$ROOT/plugins/paperclip/.codex-plugin" "$STAGE/plugins/paperclip/"
 cp -R "$ROOT/plugins/paperclip/hooks" "$STAGE/plugins/paperclip/"
 cp -R "$ROOT/plugins/paperclip/skills" "$STAGE/plugins/paperclip/"
-cp "$ROOT/plugins/paperclip/.mcp.json" "$STAGE/plugins/paperclip/.mcp.json"
+PLUGIN_VERSION=${VERSION#v}
+perl -0pi -e 's/"version": "[^"]+"/"version": "'"$PLUGIN_VERSION"'"/' "$STAGE/plugins/paperclip/.codex-plugin/plugin.json"
 
 EXE=paperclip
 if [ "$GOOS" = windows ]; then
   EXE=paperclip.exe
-  perl -0pi -e 's#\$\{PLUGIN_ROOT\}/bin/paperclip#%PLUGIN_ROOT%\\\\bin\\\\paperclip.exe#g' "$STAGE/plugins/paperclip/.mcp.json"
+  cp "$ROOT/scripts/mcp-windows.json" "$STAGE/plugins/paperclip/.mcp.json"
+else
+  cp "$ROOT/scripts/mcp-unix.json" "$STAGE/plugins/paperclip/.mcp.json"
 fi
+perl -0pi -e 's/\@VERSION\@/'"$PLUGIN_VERSION"'/g' "$STAGE/plugins/paperclip/.mcp.json"
 
 CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" go build -trimpath \
   -ldflags "-s -w -X main.version=$VERSION -X main.commit=$COMMIT" \
