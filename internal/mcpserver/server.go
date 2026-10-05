@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/rkokhan/codex-paperclip/internal/access"
 	"github.com/rkokhan/codex-paperclip/internal/model"
 	"github.com/rkokhan/codex-paperclip/internal/storage"
 )
@@ -32,7 +33,13 @@ type resolveOutput struct {
 }
 
 func New(store *storage.Store, version string) *mcp.Server {
+	service, serviceErr := access.Default()
+	return newWithAccess(store, version, service, serviceErr)
+}
+
+func newWithAccess(store *storage.Store, version string, service *access.Service, serviceErr error) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{Name: "paperclip", Version: version}, nil)
+	addAccessTools(server, store, service, serviceErr)
 	mcp.AddTool(server, &mcp.Tool{Name: "paperclip_record", Description: "Record or deduplicate a semantic environment, tooling, permission, configuration, or broken-behavior incident. Use a stable problem_key and sanitized snippets only."}, func(ctx context.Context, req *mcp.CallToolRequest, input model.RecordInput) (*mcp.CallToolResult, recordOutput, error) {
 		incident, created, err := store.Record(input)
 		return nil, recordOutput{Incident: incident, Created: created}, err

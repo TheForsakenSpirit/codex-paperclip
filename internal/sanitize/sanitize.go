@@ -10,6 +10,7 @@ const MaxSnippet = 1200
 
 var (
 	ansiRE       = regexp.MustCompile(`\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1b\\))`)
+	jsonSecretRE = regexp.MustCompile(`(?i)"(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|authorization|cookie)"\s*:\s*"(?:\\.|[^"\\])*"`)
 	assignmentRE = regexp.MustCompile(`(?i)\b(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|authorization|cookie)\b\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s,;]+)`)
 	bearerRE     = regexp.MustCompile(`(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{6,}`)
 	urlCredRE    = regexp.MustCompile(`(?i)([a-z][a-z0-9+.-]*://)[^/@\s:]+:[^/@\s]+@`)
@@ -21,6 +22,7 @@ func Text(value string) string {
 	value = ansiRE.ReplaceAllString(value, "")
 	value = urlCredRE.ReplaceAllString(value, `${1}[REDACTED]@`)
 	value = bearerRE.ReplaceAllString(value, `${1} [REDACTED]`)
+	value = jsonSecretRE.ReplaceAllString(value, `"${1}":"[REDACTED]"`)
 	value = assignmentRE.ReplaceAllStringFunc(value, func(match string) string {
 		idx := strings.IndexAny(match, ":=")
 		if idx < 0 {

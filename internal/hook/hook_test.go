@@ -66,3 +66,28 @@ func TestPostToolUseRedactsSecrets(t *testing.T) {
 		}
 	}
 }
+
+func TestPostToolUseRedactsJSONToolInput(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "paperclip.db")
+	s := storage.New(db)
+	input := `{"hook_event_name":"PostToolUse","cwd":"/repo","tool_name":"mcp__example__read","tool_input":{"token":"short-secret","nested":{"api_key":"another-secret"}},"tool_response":{"isError":true,"content":[{"text":"failed"}]}}`
+	var out bytes.Buffer
+	if err := PostToolUse(strings.NewReader(input), &out, s); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "sig_") {
+		t.Fatalf("failed MCP call was not captured: %s", out.String())
+	}
+	data, err := os.ReadFile(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, secret := range []string{"short-secret", "another-secret"} {
+		if bytes.Contains(data, []byte(secret)) {
+			t.Fatalf("secret %q retained in database", secret)
+		}
+	}
+	if !bytes.Contains(data, []byte("[REDACTED]")) {
+		t.Fatal("expected a redacted diagnostic snippet")
+	}
+}

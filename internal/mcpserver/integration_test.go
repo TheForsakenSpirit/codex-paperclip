@@ -50,7 +50,7 @@ func TestBuiltExecutableOverStdio(t *testing.T) {
 		names = append(names, tool.Name)
 	}
 	sort.Strings(names)
-	want := []string{"paperclip_list_current", "paperclip_list_today", "paperclip_record", "paperclip_resolve"}
+	want := []string{"paperclip_list_current", "paperclip_list_domain_grants", "paperclip_list_today", "paperclip_record", "paperclip_request_domain_access", "paperclip_resolve", "paperclip_revoke_domain_access"}
 	if stringJSON(names) != stringJSON(want) {
 		t.Fatalf("tools=%v want=%v", names, want)
 	}
@@ -110,8 +110,8 @@ func TestPluginCacheShellCommandOverStdio(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(listed.Tools) != 4 {
-		t.Fatalf("got %d tools, want 4", len(listed.Tools))
+	if len(listed.Tools) != 7 {
+		t.Fatalf("got %d tools, want 7", len(listed.Tools))
 	}
 }
 

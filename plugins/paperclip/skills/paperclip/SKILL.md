@@ -1,6 +1,6 @@
 ---
 name: paperclip
-description: Capture and resolve recurring Codex development friction through Paperclip. Use when an expected tool, package, script, configuration, permission, or repository behavior is missing or unexpectedly broken, when a failed-tool hook returns a Paperclip signal ID, or when a previously recorded incident has been verified fixed.
+description: Capture and resolve recurring Codex development friction and request domain access through Paperclip. Use for missing tooling or permissions, explicit Codex proxy blocks, failed-tool signals, verified incident fixes, or reviewing and removing Paperclip domain grants.
 ---
 
 # Paperclip
@@ -14,3 +14,11 @@ Record semantic incidents, not every failed command.
 5. After verifying the underlying problem is fixed, call `paperclip_resolve` with the incident ID and a concise note.
 
 Keep evidence short and sanitized. Never store prompts, full tool responses, tokens, cookies, environment dumps, or credential-bearing command lines.
+
+## Domain access
+
+For an explicit Codex command-proxy allowlist denial, call `paperclip_request_domain_access` with the exact DNS hostname, blocked protocol (`http`, `https`, `socks5_tcp`, or `socks5_udp`), absolute workspace path, and a brief sanitized reason. Include the hook's `raw_signal_id` when available. A generic HTTP 403 or CONNECT failure alone is insufficient evidence of a Codex proxy denial.
+
+The client approval form selects repository or global scope and requires an explicit acknowledgement of host-wide access. Codex can turn saved protocol-specific rules into host-wide proxy allowances; the recorded blocked protocol is not a transport restriction. Cancellation, missing form support, or invalid approval must leave rules unchanged. Saving a rule does not grant current-session access, so use native Codex network approval for the active conversation. Saving alone does not resolve an incident. Do not override explicit denies or automatically replay commands, especially requests that could have already performed a write.
+
+Use `paperclip_list_domain_grants` to review Paperclip-owned global grants and grants for the selected worktree. Use `paperclip_revoke_domain_access` to request removal of a saved grant. Removal does not cancel existing session approval or grants from other sources. Repository grants apply to the selected checkout and trusted project layers; leave generated rules uncommitted unless the user requests committing them.

@@ -10,7 +10,7 @@ import (
 	"github.com/rkokhan/codex-paperclip/internal/storage"
 )
 
-const Guidance = "Paperclip tracks recurring environment and tooling friction. When an expected tool, package, script, configuration, permission, or behavior is missing or unexpectedly broken, use paperclip_record with a stable semantic problem_key. If a failed-tool hook returns a raw signal ID, pass it as raw_signal_id. When verified fixed, use paperclip_resolve. Do not record user prompts, secrets, or complete tool output."
+const Guidance = "Paperclip tracks recurring environment and tooling friction. When an expected tool, package, script, configuration, permission, or behavior is missing or unexpectedly broken, use paperclip_record with a stable semantic problem_key. If a failed-tool hook returns a raw signal ID, pass it as raw_signal_id. For an explicit Codex proxy allowlist block, use paperclip_request_domain_access with the exact host, blocked transport, workspace, brief reason, and optional raw_signal_id. The user chooses global or repository scope and explicitly acknowledges host-wide access in an approval form; the stored protocol is not a transport restriction. Saving applies to future sessions; use native Codex approval for the current conversation. Never infer a proxy block from HTTP 403 alone, override denies, or automatically replay commands. When verified fixed, use paperclip_resolve. Do not record user prompts, secrets, or complete tool output."
 
 type Input struct {
 	HookEventName string          `json:"hook_event_name"`
@@ -54,7 +54,37 @@ func PostToolUse(r io.Reader, w io.Writer, store *storage.Store) error {
 		return err
 	}
 	message := fmt.Sprintf("Paperclip retained this failed-tool signal as %s. If it represents missing expected tooling, configuration, permission, or behavior, promote it with paperclip_record(raw_signal_id=%q).", signal.ID, signal.ID)
+	if proxyAllowlistBlock(input.ToolResponse) {
+		message += fmt.Sprintf(" An explicit proxy allowlist denial was detected. Offer paperclip_request_domain_access(host=<exact blocked hostname>, protocol=<blocked transport>, workspace=<current repository>, reason=<brief reason>, raw_signal_id=%q). The user must choose scope through the approval form; current-session access uses native Codex approval. Do not automatically replay the command.", signal.ID)
+	}
 	return json.NewEncoder(w).Encode(output{SystemMessage: "Paperclip captured a sanitized failure signal.", HookSpecificOutput: hookSpecificOutput{HookEventName: "PostToolUse", AdditionalContext: message}})
+}
+
+func proxyAllowlistBlock(raw json.RawMessage) bool {
+	var value any
+	if json.Unmarshal(raw, &value) != nil {
+		return false
+	}
+	var texts []string
+	walk(value, func(_ string, child any) bool {
+		if s, ok := child.(string); ok {
+			texts = append(texts, s)
+		}
+		return false
+	})
+	if s, ok := value.(string); ok {
+		texts = append(texts, s)
+	}
+	for _, s := range texts {
+		lower := strings.ToLower(s)
+		if strings.Contains(lower, "blocked-by-denylist") || strings.Contains(lower, "managed_allowed_domains_only") {
+			continue
+		}
+		if strings.Contains(lower, "blocked-by-allowlist") || (strings.Contains(lower, "network access to \"") && strings.Contains(lower, "was blocked:") && strings.Contains(lower, "not on the allowlist")) {
+			return true
+		}
+	}
+	return false
 }
 
 func supported(name string) bool {
