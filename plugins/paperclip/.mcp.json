@@ -2,7 +2,7 @@
   "mcpServers": {
     "paperclip": {
       "command": "/bin/sh",
-      "args": ["-c", "exec \"${CODEX_HOME:-$HOME/.codex}/plugins/cache/codex-paperclip/paperclip/0.1.0+codex.20260710115431/bin/paperclip\" mcp"]
+      "args": ["-c", "exec \"${CODEX_HOME:-$HOME/.codex}/plugins/cache/codex-paperclip/paperclip/0.1.1/bin/paperclip\" mcp"]
     }
   }
 }

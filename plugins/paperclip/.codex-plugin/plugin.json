@@ -1,6 +1,6 @@
 {
   "name": "paperclip",
-  "version": "0.1.0+codex.20260710115431",
+  "version": "0.1.1",
   "description": "Capture, deduplicate, review, and resolve recurring Codex development friction.",
   "author": {
     "name": "Roman Kokhan",
